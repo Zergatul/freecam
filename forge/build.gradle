@@ -43,6 +43,7 @@ tasks.register('generateForgeMixinsConfig', Copy) {
     from('../common/mod/resources') {
         include mixinsConfigOriginal
         filter { String line -> line.replace("JAVA_25", "JAVA_21") }
+        filter { String line -> line.replace("\"MixinLevelExtractor\",", "\"MixinLevelExtractor\",\n    \"MixinLevelExtractorForge\",") }
         rename { mixinsConfigForge }
     }
     into generatedMixinsConfigDir

@@ -3,12 +3,12 @@ package com.zergatul.freecam;
 import com.zergatul.freecam.ui.FreeCamSettingsScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.*;
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
@@ -228,7 +228,7 @@ public class FreeCam {
             if (!eyeLock) {
                 this.xRot += (float) xRot * 0.15F;
                 this.yRot += (float) yRot * 0.15F;
-                this.xRot = Mth.clamp(this.xRot, -90, 90);
+                this.xRot = Math.clamp(this.xRot, -90, 90);
                 calculateVectors();
             }
             return false;
@@ -245,11 +245,11 @@ public class FreeCam {
         }
     }
 
-    public boolean onRenderItemInHandIsFirstPerson(CameraType cameraType) {
+    public boolean onRenderItemInHandIsFirstPerson(boolean isFirstPerson) {
         if (active && config.renderHands && !cameraLock && !eyeLock && !followCamera) {
             return true;
         } else {
-            return cameraType.isFirstPerson();
+            return isFirstPerson;
         }
     }
 
@@ -363,14 +363,21 @@ public class FreeCam {
         }
     }
 
-    public void onShowDebugScreenCoordinates(Identifier group, DebugScreenDisplayer displayer) {
+    public void onShowPosition(DebugScreenDisplayer displayer, DebugGroup group) {
         if (active && mc.level != null) {
-            String coordinates = String.format(Locale.ROOT, "Free Cam XYZ: %.3f / %.5f / %.3f", x, y, z);
-            displayer.addToGroup(group, coordinates);
+            displayer.addFactToGroup(
+                    group,
+                    "XYZ",
+                    fact -> fact
+                            .formattedValue("%.3f", x)
+                            .text(" / ")
+                            .formattedValue("%.5f", y)
+                            .text(" / ")
+                            .formattedValue("%.3f", z));
         }
     }
 
-    public void onShowLookingAtBlock(Identifier group, DebugScreenDisplayer displayer) {
+    public void onShowLookingAtBlock(DebugScreenDisplayer displayer, DebugGroup group) {
         if (!active || mc.level == null || mc.player == null) {
             return;
         }
@@ -389,17 +396,31 @@ public class FreeCam {
                 BlockPos pos = ((BlockHitResult)hit).getBlockPos();
                 BlockState state = mc.level.getBlockState(pos);
 
-                List<String> lines = new ArrayList<>();
-                lines.add(ChatFormatting.UNDERLINE + "Free Cam Targeted Block: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
-                lines.add(String.valueOf(BuiltInRegistries.BLOCK.getKey(state.getBlock())));
-
-                state.getValues().forEach(value -> lines.add(getPropertyValueString(value)));
-                state.tags().map(tag -> "#" + tag.location()).forEach(lines::add);
-
-                displayer.addToGroup(group, lines);
+                displayer.addFactToGroup(
+                        group,
+                        "Coordinates",
+                        fact -> fact
+                                .value(pos.getX())
+                                .text(", ")
+                                .value(pos.getY())
+                                .text(", ")
+                                .value(pos.getZ()));
+                displayer.addFactToGroup(
+                        group,
+                        "Type",
+                        fact -> fact
+                                .value(state.typeHolder().getRegisteredName()));
+                state.getValues().forEach(entry -> displayer.addFactToGroup(group, entry.property().getName(), fact -> {
+                    if (Boolean.TRUE.equals(entry.value())) {
+                        fact.text(Component.literal("true").withColor(-16711936));
+                    } else if (Boolean.FALSE.equals(entry.value())) {
+                        fact.text(Component.literal("false").withColor(-65536));
+                    } else {
+                        fact.value(entry.valueName());
+                    }
+                }));
             }
-        }
-        finally {
+        } finally {
             freeCamHitResultPicking = false;
         }
     }
@@ -443,7 +464,7 @@ public class FreeCam {
         double dz = z - pos.z;
         this.xRot = (float) (Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) / Math.PI * 180);
         this.yRot = (float) (Math.atan2(dz, dx) / Math.PI * 180 + 90);
-        this.xRot = Mth.clamp(this.xRot, -90, 90);
+        this.xRot = Math.clamp(this.xRot, -90, 90);
         calculateVectors();
     }
 

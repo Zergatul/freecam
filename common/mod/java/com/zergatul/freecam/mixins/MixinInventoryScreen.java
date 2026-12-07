@@ -1,24 +1,32 @@
 package com.zergatul.freecam.mixins;
 
 import com.zergatul.freecam.FreeCam;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InventoryScreen.class)
 public abstract class MixinInventoryScreen {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At("HEAD"))
-    private static void onBeforeExtractEntityRenderState(LivingEntity entity, CallbackInfoReturnable<EntityRenderState> cir) {
+    @Inject(
+            method = "extractBackground",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/social/EntityPortraitWidget;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFFLnet/minecraft/world/entity/Entity;)V"))
+    private static void onBeforeExtractEntityRenderState(GuiGraphicsExtractor graphics, CallbackInfo info) {
         FreeCam.INSTANCE.onBeforeRenderPlayerInInventory();
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At("RETURN"))
-    private static void onAfterExtractEntityRenderState(LivingEntity entity, CallbackInfoReturnable<EntityRenderState> cir) {
+    @Inject(
+            method = "extractBackground",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/social/EntityPortraitWidget;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFFLnet/minecraft/world/entity/Entity;)V",
+                    shift = At.Shift.AFTER))
+    private static void onAfterExtractEntityRenderState(GuiGraphicsExtractor graphics, CallbackInfo info) {
         FreeCam.INSTANCE.onAfterRenderPlayerInInventory();
     }
 }

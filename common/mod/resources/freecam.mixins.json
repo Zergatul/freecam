@@ -8,13 +8,13 @@
     "defaultRequire": 1
   },
   "client": [
-    "DebugScreenEntriesAccessor",
     "MixinCamera",
     "MixinClientPacketListener",
     "MixinEntity",
     "MixinGameRenderer",
     "MixinHud",
     "MixinInventoryScreen",
+    "MixinLevelExtractor",
     "MixinLivingEntityRenderer",
     "MixinMinecraft",
     "MixinMouseHandler",

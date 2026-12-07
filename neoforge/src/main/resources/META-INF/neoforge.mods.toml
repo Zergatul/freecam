@@ -13,7 +13,7 @@ authors="${mod_authors}"
 description='''${mod_description}'''
 
 [[mixins]]
-config="freecam.mixins.json"
+config="freecam.neoforge.mixins.json"
 
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
